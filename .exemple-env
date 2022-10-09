@@ -1,0 +1,40 @@
+NODE_ENV=development
+PORT=8080
+
+# FOLIO CONFIG
+APP_EMAIL_SUPPORT=support@folioapp.com
+APP_EMAIL_DONOTREPLY=donotreply@folioapp.com
+
+#MONGO DB
+DEV_DB_URL=localhost:27017
+DEV_DB_NAME=folio_db
+
+# API LIMITER
+API_LIMITER_TIME=3000
+API_LIMITER_MAX=500
+
+# Client URL
+CLIENT_URL=http://localhost:8080/api # TO TEST WITH SERVER API HTTP PLUGIN
+#CLIENT_URL=http://localhost:3000
+
+#JWT Token
+JWT_SECRET=secret-key-for-jwt
+JWT_SECRET_EXPIREIN=120m
+JWT_REFRESH_EXPIREIN=86400 # force in Milliseconds
+JWT_SALT=10
+
+# User Confirmation Token
+JWT_CONFIRMATION_SECRET=secret-key-for-confirmation
+JWT_CONFIRMATION_EXPIREIN=10m
+#JWT_CONFIRMATION_EXPIREIN=5d
+
+# User forgot password Token
+JWT_FORGOTPASSWORD_SECRET=secret-key-for-forgotpassword
+JWT_FORGOTPASSWORD_EXPIREIN=20m
+#JWT_FORGOTPASSWORD_EXPIREIN=20m
+
+# Node Mailer Credentials
+NODE_MAIL_SERVICE=mail_server_url
+NODE_MAIL_PORT=mail_port
+NODE_MAIL_USER=user_credential_name
+NODE_MAIL_PASS=user_credential_pass
