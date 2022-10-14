@@ -70,8 +70,9 @@ const verifyUser = async (req, res) => {
             message: 'Your account has been verified. You can now Log In.',
           });
         } catch (err) {
+          console.log(err.toJSON());
           return res.status(400).json({
-            message: `Error in Sign Up (${username}) while account activation`,
+            message: err,
           });
         }
       }
@@ -193,11 +194,14 @@ const resetPassword = async (req, res) => {
       config.jwt_forgotpassword_secret,
       function (err, decoded) {
         if (err) {
-          throw 'Invalid or Expired link! Please try to sign up again.';
+          throw 'Invalid or Expired link!';
         }
         return decoded;
       }
     );
+
+    await user.updateOne({ resetLink: '' });
+    return res.send({ message: 'Password updated!' });
   } catch (err) {
     return res.status(403).json({ message: err });
   }
@@ -271,8 +275,8 @@ const signout = async (req, res) => {
       refreshToken: refreshToken,
     },
   });
-  console.log(user);*7
-  /*
+  console.log(user);
+
   if (!user[0]) return res.sendStatus(204);
   const userId = user[0].id;
   await User.update(

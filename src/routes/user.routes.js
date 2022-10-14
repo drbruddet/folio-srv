@@ -12,6 +12,13 @@ const UserRoute = (app) => {
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     UserController.adminBoard
   );
+
+  // !important SHOULD BE USER
+  app.patch(
+    `/${API_PATH}/user/:id`,
+    [AuthJwt.verifyToken],
+    UserController.updateById
+  );
 };
 
 export default UserRoute;

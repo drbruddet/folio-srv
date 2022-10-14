@@ -20,6 +20,13 @@ const apiLimiter = rateLimit({
 
 const app = express();
 
+if (isDev) {
+  const corsOptions = {
+    origin: `http://localhost:${parseInt(process.env.PORT) + 1}`,
+  };
+  app.use(cors(corsOptions));
+}
+
 app.use('/', apiLimiter);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -30,13 +37,5 @@ initRoutes(app);
 app.get('/', (req, res) => {
   res.json({ message: 'Welcome to Folio application.' });
 });
-
-if (isDev) {
-  const corsOptions = {
-    origin: `http://localhost:${parseInt(process.env.PORT) + 1}`,
-  };
-
-  app.use(cors(corsOptions));
-}
 
 export default app;

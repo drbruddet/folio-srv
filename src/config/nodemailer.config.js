@@ -23,6 +23,9 @@ const transport = nodemailer.createTransport({
   },
 });
 
+//fewfewqgqwege@gmail.com
+// fewfewqgqwege
+
 export const sendConfirmationEmail = async (
   username,
   email,
@@ -60,12 +63,12 @@ export const sendWelcomeEmail = async (username, email) => {
         <p>Now you have a new portfolio manager you can use safely.</p>
         <h2>How to get started</h2>
         <p>
-          <li><a href=${mailer.client_url}/signin>Sign In</a>to your account</li>
+          <li><a href=${mailer.client_url}/login>Log In</a>to your account</li>
           <li>In the user settings, go tou your accounts, and register new accounts.</li>
           <li>Have fun fetching your accounts data</li>
         </p>
         <br/>
-        <a href=${mailer.client_url}/signin>Get Started!</a>
+        <a href=${mailer.client_url}/login>Get Started!</a>
         <br/>
         <p>Have questions? Please, review the <a href=${mailer.client_url}/help>Help Page</a>. If you can't find the answer there,
           contact us at <a href=mailto:support@folioapp.io>support@folioapp.io</a>
@@ -106,7 +109,7 @@ export const sendNewPasswordEmail = async (user) => {
       subject: 'Folio App. Password change confirmation.',
       html: `<h1>Hello ${user.email}</h1>
         <p>Someone has requested a password change. Now your password successfully changed,
-          you can <a href=${mailer.client_url}/signin>Sign In</a> with your new password!
+          you can <a href=${mailer.client_url}/login>Log In</a> with your new password!
         </p>
         </div>`,
     });
