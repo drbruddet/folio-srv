@@ -9,6 +9,8 @@ const MONGO_URL = `mongodb://${process.env.DEV_DB_URL}/${process.env.DEV_DB_NAME
 mongoose.Promise = global.Promise;
 
 const options = {
+  useCreateIndex: true,
+  autoIndex: true,
   useNewUrlParser: true,
   useCreateIndex: true,
   useFindAndModify: false,

@@ -5,6 +5,7 @@ import bcrypt from 'bcrypt';
 import Logger from '../config/winston';
 import config from '../config/auth.config';
 import Plan from './plan.model';
+import Role from './role.model';
 import Language from './language.model';
 import Currency from './currency.model';
 import { CryptoExchangeJson } from './cryptoExchange.model';
@@ -14,7 +15,7 @@ const schemaOptions = {
   timestamps: true,
 };
 
-const THEME = [{ light: 'light' }, { dark: 'dark' }, { system: 'system' }];
+const THEME = ['light', 'dark', 'system'];
 
 const hashPassword = async (password) => {
   const salt = await bcrypt.genSalt(parseInt(config.salt));
@@ -25,8 +26,8 @@ const UserSchema = new mongoose.Schema(
   {
     username: {
       type: String,
-      required: [true, 'username is required'],
-      minLength: [6, 'Username must be at least 6, got {VALUE}'],
+      required: [true, 'Username is required'],
+      minLength: [4, 'Username must be at least 4, got {VALUE}'],
       maxLength: [32, 'Username must be at most 32, got {VALUE}'],
       match: [/^[a-zA-Z0-9]+$/, 'is invalid'],
       trim: true,
@@ -37,7 +38,6 @@ const UserSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Email is required'],
       lowercase: true,
-      trim: true,
       unique: true,
       validate: [validator.isEmail, 'Please provide a valid email address'],
     },
@@ -55,6 +55,11 @@ const UserSchema = new mongoose.Schema(
       required: true,
       default: false,
     },
+    isDeleted: {
+      type: Boolean,
+      required: true,
+      default: false,
+    },
     isBanned: {
       type: Boolean,
       required: function () {
@@ -62,50 +67,30 @@ const UserSchema = new mongoose.Schema(
       },
       default: false,
     },
-    isAdmin: {
-      type: Boolean,
-      required: true,
-      default: false,
-      immutable: true,
-    },
-    plan: {
-      type: {
+    roles: [
+      {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Plan',
-        required: function () {
-          return this.isVerified;
-        },
+        ref: 'Role',
       },
-      lastPayement: {
-        type: Date,
-        default: Date.now(),
-      },
-      payementModularity: {
-        type: String,
-        enum: ['MONTH', 'YEAR'],
-        default: 'MONTH',
-      },
+    ],
+    plan: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Plan',
     },
     preferences: {
       theme: {
         type: String,
         required: false,
         enum: THEME,
-        default: THEME.system,
+        default: 'system',
       },
       currency: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Currency',
-        required: function () {
-          return this.isVerified;
-        },
       },
       language: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Language',
-        required: function () {
-          return this.isVerified;
-        },
       },
       displayBTCvalues: {
         type: Boolean,
@@ -122,6 +107,7 @@ const UserSchema = new mongoose.Schema(
 );
 
 UserSchema.plugin(mongoosePaginate);
+UserSchema.index({ username: 'text', email: 'text' });
 
 UserSchema.path('email').validate(
   async (email) => !(await mongoose.models.User.countDocuments({ email })),
@@ -134,11 +120,20 @@ UserSchema.path('username').validate(
   'UserName Already Exist!'
 );
 
-UserSchema.pre('validate', async function (next) {
-  if (!this.plan.type) {
+UserSchema.pre('save', async function (next) {
+  if (this.roles.length === 0) {
+    try {
+      const role = await Role.findOne({ name: 'USER' }).exec();
+      this.roles = [role._id];
+    } catch (err) {
+      return next(error);
+    }
+  }
+
+  if (!this.plan) {
     try {
       const plan = await Plan.findOne({ code: 'FREE' }).exec();
-      this.plan.type = plan._id;
+      this.plan = plan._id;
     } catch (err) {
       return next(error);
     }

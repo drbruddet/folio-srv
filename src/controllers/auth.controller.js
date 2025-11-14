@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import config from '../config/auth.config';
 import NodeMailer from '../config/nodemailer.config';
+import Role from '../models/role.model';
 import User from '../models/user.model';
 import Plan from '../models/plan.model';
 import RefreshToken from '../models/refreshtoken.model';
@@ -22,7 +23,6 @@ const signup = async (req, res) => {
       email: email,
       password: password,
       isVerified: false,
-      isAdmin: false,
     }).validate();
 
     await NodeMailer.sendConfirmationEmail(
@@ -35,6 +35,7 @@ const signup = async (req, res) => {
       message: 'Email has been sent, please validate your account!',
     });
   } catch (err) {
+    console.log('err: ', err);
     res.status(500).send({ message: err });
     return err;
   }
@@ -60,7 +61,9 @@ const verifyUser = async (req, res) => {
           email: email,
           password: password,
           isVerified: true,
-          isAdmin: false,
+          preferences: {
+            theme: 'system',
+          },
         });
 
         try {
@@ -89,7 +92,7 @@ const signin = async (req, res) => {
     let user = await User.findOne({
       $or: [{ email: username }, { username: username }],
     })
-      .populate('plan.type preferences.currency preferences.language', '-__v')
+      .populate('roles plan preferences.currency preferences.language', '-__v')
       .exec();
 
     if (!user) {
@@ -122,14 +125,20 @@ const signin = async (req, res) => {
       expiresIn: config.jwtExpiration,
     });
     let refreshToken = await RefreshToken.createToken(user);
+    let authorities = [];
+
+    for (let i = 0; i < user.roles.length; i++) {
+      authorities.push('_ROLE_' + user.roles[i].name.toUpperCase());
+    }
+
     let cleanUser = await user.toJSON();
 
     cleanUser.accessToken = token;
     cleanUser.refreshToken = refreshToken;
+    cleanUser.roles = authorities;
 
     return res.status(200).send(cleanUser);
   } catch (err) {
-    console.log(err);
     return res.status(500).send({ message: err });
   }
 };
@@ -169,12 +178,11 @@ const forgotPassword = async (req, res) => {
     );
     await user.updateOne({ resetLink: token });
 
-    return res.send({
+    return res.status(200).send({
       message:
         'Reset password email link has been sent, please follow the instructions.',
     });
   } catch (err) {
-    console.log(err);
     return res.status(500).send({ message: err });
   }
 };
@@ -184,39 +192,43 @@ const resetPassword = async (req, res) => {
 
   if (!token || !id) {
     return res.status(401).send({
-      message: 'Authentifaction Error. Reset password Code not found!',
+      message: 'Invalid link! Please try to reset your password again!',
     });
   }
 
   try {
-    jwt.verify(
+    const verify = jwt.verify(
       token,
       config.jwt_forgotpassword_secret,
       function (err, decoded) {
         if (err) {
-          throw 'Invalid or Expired link!';
+          throw { code: 401, message: `Invalid or Expired link! ${err}` };
         }
         return decoded;
       }
     );
 
-    await user.updateOne({ resetLink: '' });
-    return res.send({ message: 'Password updated!' });
-  } catch (err) {
-    return res.status(403).json({ message: err });
-  }
-
-  try {
     const newUser = await User.findOneAndUpdate(
       { _id: id },
       { $set: { password: password, resetLink: '' } },
       { new: true, runValidators: true }
     );
 
+    if (newUser.isBanned) {
+      return res.status(401).send({
+        message: 'Your Account is Banned. Please ask the support team!',
+      });
+    }
+
+    if (!newUser.isVerified) {
+      return res.status(401).send({
+        message: 'Pending Account. Please Verify Your Email first!',
+      });
+    }
+
     NodeMailer.sendNewPasswordEmail(newUser);
     return res.status(200).send({ message: 'Password has been changed!' });
   } catch (err) {
-    console.log(err);
     return res.status(err.code).send({ message: err.message });
   }
 };
@@ -225,7 +237,7 @@ const refreshToken = async (req, res) => {
   const { refreshToken: requestToken } = req.body;
 
   if (requestToken == null) {
-    return res.status(401).json({ message: 'Refresh Token is required!' });
+    return res.status(403).json({ message: 'Refresh Token is required!' });
   }
 
   try {

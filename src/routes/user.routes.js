@@ -3,21 +3,53 @@ import UserController from '../controllers/user.controller';
 import { API_PATH } from '../config/constants';
 
 const UserRoute = (app) => {
-  app.get(`/${API_PATH}/all`, UserController.allAccess);
-
-  app.get(`/${API_PATH}/user`, [AuthJwt.verifyToken], UserController.userBoard);
-
+  // !important SHOULD BE ADMIN
   app.get(
-    `/${API_PATH}/admin`,
+    `/${API_PATH}/users`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
-    UserController.adminBoard
+    UserController.findAll
+  );
+
+  // !important SHOULD BE ADMIN
+  app.get(
+    `/${API_PATH}/users/:id`,
+    [AuthJwt.verifyToken, AuthJwt.isAdmin],
+    UserController.findById
+  );
+
+  // !important SHOULD BE ADMIN
+  app.post(
+    `/${API_PATH}/users`,
+    [AuthJwt.verifyToken, AuthJwt.isAdmin],
+    UserController.createOne
   );
 
   // !important SHOULD BE USER
   app.patch(
-    `/${API_PATH}/user/:id`,
+    `/${API_PATH}/users/:id`,
     [AuthJwt.verifyToken],
-    UserController.updateById
+    UserController.updateProfileById
+  );
+
+  // !important SHOULD BE ADMIN
+  app.put(
+    `/${API_PATH}/users/:id`,
+    [AuthJwt.verifyToken, AuthJwt.isAdmin],
+    UserController.updateAndReplaceById
+  );
+
+  // !important SHOULD BE ADMIN
+  /*app.delete(
+    `/${API_PATH}/users/:id`,
+    [AuthJwt.verifyToken, AuthJwt.isAdmin],
+    UserController.deleteById
+  );*/
+
+  // !important SHOULD BE ADMIN
+  app.delete(
+    `/${API_PATH}/users/:id`,
+    [AuthJwt.verifyToken, AuthJwt.isAdmin],
+    UserController.flagDeleteById
   );
 };
 

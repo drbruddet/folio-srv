@@ -15,35 +15,35 @@ const CoinRoute = (app) => {
 
   // !important SHOULD BE ADMIN
   app.post(
-    `/${API_PATH}/admin/coins`,
+    `/${API_PATH}/coins`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     CoinController.createOne
   );
 
   // !important SHOULD BE ADMIN
   app.patch(
-    `/${API_PATH}/admin/coins/:id`,
+    `/${API_PATH}/coins/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     CoinController.updateById
   );
 
   // !important SHOULD BE ADMIN
   app.put(
-    `/${API_PATH}/admin/coins/:id`,
+    `/${API_PATH}/coins/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     CoinController.updateAndReplaceById
   );
 
   // !important SHOULD BE ADMIN
   app.delete(
-    `/${API_PATH}/admin/coins/:id`,
+    `/${API_PATH}/coins/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     CoinController.deleteById
   );
 
   // !important SHOULD BE ADMIN
   app.delete(
-    `/${API_PATH}/admin/coins`,
+    `/${API_PATH}/coins`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     CoinController.deleteMany
   );

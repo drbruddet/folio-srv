@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import config from '../config/auth.config';
 import User from '../models/user.model';
+import Role from '../models/role.model';
 
 const { TokenExpiredError } = jwt;
 
@@ -38,13 +39,17 @@ const isAdmin = async (req, res, next) => {
       throw 'No User Found!';
     }
 
-    if (user.isAdmin) {
-      next();
-      return;
-    } else {
-      res.status(403).send({ message: 'Require Admin Role!' });
-      return;
+    const roles = await Role.find({ _id: { $in: user.roles } });
+
+    for (let i = 0; i < roles.length; i++) {
+      if (roles[i].name === 'ADMIN') {
+        next();
+        return;
+      }
     }
+
+    res.status(403).send({ message: 'Require Admin Role!' });
+    return;
   } catch (err) {
     res.status(500).send({ message: err });
     return;

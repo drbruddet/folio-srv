@@ -1,14 +1,13 @@
 import Coin from '../models/coin.model';
-import { getPagination } from '../utils/util';
 
 const findAll = async (req, res) => {
   const { page, size, select, sort, paginate, ...condition } = req.query;
-  const { limit, offset } = getPagination(page, size);
+  const limit = size ? +size : 100;
 
   let options = {
-    offset,
+    page,
     limit,
-    sort: sort ? sort : { name: 1 },
+    sort: sort ? sort : { code: 1 },
   };
 
   if (select) {
@@ -17,12 +16,7 @@ const findAll = async (req, res) => {
 
   try {
     const data = await Coin.paginate({ condition }, options);
-    res.status(200).send({
-      totalItems: data.totalDocs,
-      data: data.docs,
-      totalPages: data.totalPages,
-      currentPage: data.page === 1 ? data.page : data.page - 1,
-    });
+    res.status(200).send(data);
   } catch (err) {
     res.status(500).send({ message: err });
     return;

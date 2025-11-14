@@ -11,35 +11,35 @@ const PlanRoute = (app) => {
 
   // !important SHOULD BE ADMIN
   app.post(
-    `/${API_PATH}/admin/plans`,
+    `/${API_PATH}/plans`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     PlanController.createOne
   );
 
   // !important SHOULD BE ADMIN
   app.patch(
-    `/${API_PATH}/admin/plans/:id`,
+    `/${API_PATH}/plans/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     PlanController.updateById
   );
 
   // !important SHOULD BE ADMIN
   app.put(
-    `/${API_PATH}/admin/plans/:id`,
+    `/${API_PATH}/plans/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     PlanController.updateAndReplaceById
   );
 
   // !important SHOULD BE ADMIN
   app.delete(
-    `/${API_PATH}/admin/plans/:id`,
+    `/${API_PATH}/plans/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     PlanController.deleteById
   );
 
   // !important SHOULD BE ADMIN
   app.delete(
-    `/${API_PATH}/admin/plans`,
+    `/${API_PATH}/plans`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     PlanController.deleteMany
   );

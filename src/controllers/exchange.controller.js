@@ -1,28 +1,27 @@
 import Exchange from '../models/exchange.model';
-import { getPagination } from '../utils/util';
 
 const findAll = async (req, res) => {
+  const { page, size, select, sort, paginate, ...condition } = req.query;
+  const limit = size ? +size : 100;
+
+  let options = {
+    page,
+    limit,
+    sort: sort ? sort : { code: 1 },
+  };
+
+  if (select) {
+    options.select = select.replaceAll(',', ' ');
+  }
+
   try {
-    let condition = req.query;
-    let sortObject = {};
-    let limit = req.query.limit ? parseInt(req.query.limit) : 0;
-    let page = req.query.page ? parseInt(req.query.page) : 1;
-    let orderby = req.query.orderby;
-    let sort = req.query.sort;
-
-    if (sort) sortObject[sort] = orderby === 'asc' ? 1 : -1;
-    const resultCount = await Exchange.countDocuments();
-    const result = await Exchange.find(condition)
-      .sort(sortObject)
-      .skip((page - 1) * limit)
-      .limit(limit * 1)
-      .exec();
-
-    if (!result) {
-      return res.status(404).send({ message: 'No Result Found' });
+    try {
+      const data = await Exchange.paginate({ condition }, options);
+      res.status(200).send(data);
+    } catch (err) {
+      res.status(500).send({ message: err });
+      return;
     }
-
-    res.status(200).send(result);
   } catch (err) {
     res.status(500).send({ message: err });
     return;

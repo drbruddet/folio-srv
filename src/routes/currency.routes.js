@@ -11,35 +11,35 @@ const CurrencyRoute = (app) => {
 
   // !important SHOULD BE ADMIN
   app.post(
-    `/${API_PATH}/admin/currencies`,
+    `/${API_PATH}/currencies`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     CurrencyController.createOne
   );
 
   // !important SHOULD BE ADMIN
   app.patch(
-    `/${API_PATH}/admin/currencies/:id`,
+    `/${API_PATH}/currencies/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     CurrencyController.updateById
   );
 
   // !important SHOULD BE ADMIN
   app.put(
-    `/${API_PATH}/admin/currencies/:id`,
+    `/${API_PATH}/currencies/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     CurrencyController.updateAndReplaceById
   );
 
   // !important SHOULD BE ADMIN
   app.delete(
-    `/${API_PATH}/admin/currencies/:id`,
+    `/${API_PATH}/currencies/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     CurrencyController.deleteById
   );
 
   // !important SHOULD BE ADMIN
   app.delete(
-    `/${API_PATH}/admin/currencies`,
+    `/${API_PATH}/currencies`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     CurrencyController.deleteMany
   );

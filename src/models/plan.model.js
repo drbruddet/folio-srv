@@ -45,6 +45,9 @@ const PlanSchema = new mongoose.Schema(
         required: false,
       },
     },
+    /*
+    Payement with user Id array
+    */
   },
   schemaOptions
 );

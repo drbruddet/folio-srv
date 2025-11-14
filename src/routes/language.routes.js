@@ -11,35 +11,35 @@ const LanguageRoute = (app) => {
 
   // !important SHOULD BE ADMIN
   app.post(
-    `/${API_PATH}/admin/languages`,
+    `/${API_PATH}/languages`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     LanguageController.createOne
   );
 
   // !important SHOULD BE ADMIN
   app.patch(
-    `/${API_PATH}/admin/languages/:id`,
+    `/${API_PATH}/languages/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     LanguageController.updateById
   );
 
   // !important SHOULD BE ADMIN
   app.put(
-    `/${API_PATH}/admin/languages/:id`,
+    `/${API_PATH}/languages/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     LanguageController.updateAndReplaceById
   );
 
   // !important SHOULD BE ADMIN
   app.delete(
-    `/${API_PATH}/admin/languages/:id`,
+    `/${API_PATH}/languages/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     LanguageController.deleteById
   );
 
   // !important SHOULD BE ADMIN
   app.delete(
-    `/${API_PATH}/admin/languages`,
+    `/${API_PATH}/languages`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     LanguageController.deleteMany
   );

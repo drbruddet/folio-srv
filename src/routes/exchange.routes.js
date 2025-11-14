@@ -11,35 +11,35 @@ const ExchangeRoute = (app) => {
 
   // !important SHOULD BE ADMIN
   app.post(
-    `/${API_PATH}/admin/exchanges`,
+    `/${API_PATH}/exchanges`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     ExchangeController.createOne
   );
 
   // !important SHOULD BE ADMIN
   app.patch(
-    `/${API_PATH}/admin/exchanges/:id`,
+    `/${API_PATH}/exchanges/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     ExchangeController.updateById
   );
 
   // !important SHOULD BE ADMIN
   app.put(
-    `/${API_PATH}/admin/exchanges/:id`,
+    `/${API_PATH}/exchanges/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     ExchangeController.updateAndReplaceById
   );
 
   // !important SHOULD BE ADMIN
   app.delete(
-    `/${API_PATH}/admin/exchanges/:id`,
+    `/${API_PATH}/exchanges/:id`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     ExchangeController.deleteById
   );
 
   // !important SHOULD BE ADMIN
   app.delete(
-    `/${API_PATH}/admin/exchanges`,
+    `/${API_PATH}/exchanges`,
     [AuthJwt.verifyToken, AuthJwt.isAdmin],
     ExchangeController.deleteMany
   );
